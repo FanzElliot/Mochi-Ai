@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Meja</title>
+<style>
+:root{--bg:#030509;--panel:#121826;--line:#243049;--txt:#d8e6f5}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+#top{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:.35;transition:opacity .2s;z-index:5}
+#top:hover{opacity:1}
+button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:#4df3ff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #4df3ff;outline-offset:2px}
+#top button{padding:4px 8px;font-size:18px}
+#top button.on{border-color:#4df3ff}
+#stage{height:100%;display:flex;align-items:center;justify-content:center;padding-bottom:150px}
+#face{--mc:#4df3ff;display:flex;flex-direction:column;align-items:center;gap:34px;transition:transform .25s ease-out;position:relative}
+#eyes{display:flex;gap:min(16vw,120px);transition:transform .09s}
+#eyes.blink{transform:scaleY(.08)}
+.eye{width:min(29vw,190px);height:min(25vw,165px);border-radius:30%;background:var(--mc);position:relative;overflow:hidden;box-shadow:0 0 55px var(--mc);display:grid;place-items:center;transition:all .3s;transform:translate(var(--lx,0),var(--ly,0)) scale(var(--sc,1))}
+.lid{position:absolute;left:-25%;width:150%;height:100%;background:var(--bg);display:block;transition:transform .3s}
+.lt{top:-100%;transform:translateY(var(--ty,0%)) rotate(calc(var(--tr,0deg)*var(--s,1)))}
+.lb{top:100%;border-radius:50% 50% 0 0;transform:translateY(var(--by,0%))}
+.r{--s:-1}
+#mouth{display:none}
+#mp{fill:var(--mc);filter:drop-shadow(0 0 10px var(--mc));transition:d .3s}
+#zzz{display:none;position:absolute;right:-70px;top:-30px;font-size:28px;color:var(--mc);animation:fl 2s infinite}
+@keyframes fl{50%{transform:translateY(-12px);opacity:.4}}
+@keyframes beat{50%{transform:scale(1.15)}}
+#face[data-e=senang] .eye{--by:-42%}
+#face[data-e=sedih]{--mc:#6aa7ff}
+#face[data-e=sedih] .eye{--ty:24%;--tr:-16deg}
+#face[data-e=marah]{--mc:#ff4d4d}
+#face[data-e=marah] .eye{--ty:26%;--tr:18deg}
+#face[data-e=kaget] .eye{--sc:1.2}
+#face[data-e=bingung] .eye.r{--ty:34%;--tr:10deg}
+#face[data-e=bingung] .eye:first-child{--sc:1.12}
+#face[data-e=mikir] .eye{--ty:14%}
+#face[data-e=ngantuk]{--mc:#7d94b8}
+#face[data-e=ngantuk] .eye{--ty:58%}
+#face[data-e=ngantuk] #zzz{display:block}
+#face[data-e=cinta]{--mc:#ff5c8a}
+#face[data-e=cinta] .eye{background:none;box-shadow:none;overflow:visible}
+#face[data-e=cinta] .lid{display:none}
+#face[data-e=cinta] .eye::after{content:"\2665";font-size:min(26vw,150px);line-height:1;color:var(--mc);text-shadow:0 0 30px var(--mc);animation:beat 1s infinite}
+#bubble{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(92vw,680px);text-align:center;font-size:18px;line-height:1.5;min-height:28px;padding:0 8px}
+#bubble.err{color:#ff9a9a;font-size:15px}
+#bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(92vw,680px);display:flex;gap:8px}
+#inp{flex:1;min-width:0;font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+#mic.on{background:#4df3ff;color:#06222a}
+dialog{margin:auto;width:min(94vw,520px);max-height:92vh;overflow:auto;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:18px;margin:14px 0 8px}
+dialog h2:first-child{margin-top:0}
+label{display:block;font-size:13px;margin:10px 0 4px;color:#9fb3cc}
+dialog input[type=text],dialog input[type=password],dialog select,dialog textarea{width:100%;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+dialog textarea{min-height:80px;resize:vertical}
+.chk{display:flex;gap:8px;align-items:center;color:var(--txt)}
+.note{font-size:12px;color:#7d90a8;margin-top:6px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="stage">
+  <div id="face" data-e="netral">
+    <div id="eyes">
+      <div class="eye"><i class="lid lt"></i><i class="lid lb"></i></div>
+      <div class="eye r"><i class="lid lt"></i><i class="lid lb"></i></div>
+    </div>
+    <svg id="mouth" viewBox="0 0 200 80" width="180" aria-hidden="true"><path id="mp"/></svg>
+    <div id="zzz">z z Z</div>
+  </div>
+</div>
+<div id="bubble" aria-live="polite"></div>
+<div id="bar">
+  <input id="inp" placeholder="Ngobrol sama aku..." autocomplete="off">
+  <button id="mic" title="Bicara">🎤</button>
+  <button id="go" title="Kirim">Kirim</button>
+  <button id="cfg" title="Pengaturan">⚙</button>
+  <button id="fs" title="Layar penuh">⛶</button>
+</div>
+
+<dialog id="dlg">
+  <h2>Otak AI</h2>
+  <label for="f_name">Nama AI</label>
+  <input type="text" id="f_name">
+  <label for="f_prov">Provider</label>
+  <select id="f_prov"></select>
+  <label for="f_key">API key otak (OpenAI, Claude, Gemini, OpenRouter, Groq, dll.)</label>
+  <input type="password" id="f_key" autocomplete="off" placeholder="sk-... / AIza... / dll.">
+  <label for="f_model">Model</label>
+  <input type="text" id="f_model">
+  <label for="f_base">Base URL (isi sendiri untuk provider custom, mis. LM Studio, vLLM, atau API lain yang kompatibel OpenAI)</label>
+  <input type="text" id="f_base">
+  <label for="f_sys">Kepribadian (system prompt)</label>
+  <textarea id="f_sys"></textarea>
+
+  <h2>Suara fish.audio</h2>
+  <label class="chk"><input type="checkbox" id="f_vo"> Aktifkan suara</label>
+  <label for="f_fk">API key fish.audio</label>
+  <input type="password" id="f_fk" autocomplete="off" placeholder="Ambil di fish.audio, menu API Keys">
+  <label for="f_fv">Voice ID (reference_id, boleh kosong untuk suara default)</label>
+  <input type="text" id="f_fv" placeholder="mis. 8ef4a238714b45718ce04243307c57a7">
+  <label for="f_fm">Model suara</label>
+  <input type="text" id="f_fm" list="fml" placeholder="s2.1-pro-free">
+  <datalist id="fml"><option value="s2.1-pro-free"><option value="s1"><option value="speech-1.6"></datalist>
+  <p class="note">Semua key disimpan hanya di browser kamu (localStorage) dan dikirim langsung ke provider-nya. Kalau suara fish.audio gagal, AI otomatis pakai suara bawaan browser.</p>
+  <div class="row"><button id="close">Tutup</button><button id="save">Simpan</button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const face=$('#face'),eyes=$('#eyes'),mp=$('#mp'),bubble=$('#bubble'),inp=$('#inp'),dlg=$('#dlg');
+
+/* ---------- Ekspresi ---------- */
+const M={
+ netral:"M75 40 Q100 40 125 40 Q100 45 75 40Z",
+ senang:"M60 28 Q100 34 140 28 Q100 85 60 28Z",
+ sedih:"M70 55 Q100 25 130 55 Q100 38 70 55Z",
+ marah:"M70 52 Q100 38 130 52 Q100 46 70 52Z",
+ kaget:"M88 26 Q100 18 112 26 Q100 66 88 26Z",
+ bingung:"M70 46 Q100 34 130 50 Q100 54 70 46Z",
+ cinta:"M72 34 Q100 40 128 34 Q100 70 72 34Z",
+ mikir:"M82 46 Q100 46 118 40 Q100 49 82 46Z",
+ ngantuk:"M88 44 Q100 47 112 44 Q100 49 88 44Z"
+};
+const ICON={netral:'😐',senang:'😊',sedih:'😢',marah:'😠',kaget:'😲',bingung:'😕',cinta:'😍',mikir:'🤔',ngantuk:'😴'};
+const ALIAS={happy:'senang',sad:'sedih',angry:'marah',surprised:'kaget',confused:'bingung',love:'cinta',think:'mikir',sleepy:'ngantuk',neutral:'netral'};
+function md(p){mp.setAttribute('d',p);mp.style.d='path("'+p+'")'}
+function look(x,y){eyes.style.setProperty('--lx',x+'px');eyes.style.setProperty('--ly',y+'px')}
+function setExpr(k){
+  k=ALIAS[k]||k; if(!M[k])k='netral';
+  face.dataset.e=k; if(!talking)md(M[k]);
+  if(k==='mikir')look(22,-20); else if(k!=='netral')look(0,0);
+  document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+}
+Object.keys(M).forEach(k=>{const b=document.createElement('button');b.textContent=ICON[k];b.title=k;b.dataset.k=k;b.onclick=()=>{act();setExpr(k)};$('#top').append(b)});
+
+/* ---------- Hidup: kedip, melirik, tidur ---------- */
+let last=Date.now(),lastPtr=0,talking=false;
+function blink(){eyes.classList.add('blink');setTimeout(()=>eyes.classList.remove('blink'),110)}
+(function loop(){setTimeout(()=>{blink();if(Math.random()<.25)setTimeout(blink,260);loop()},2200+Math.random()*3300)})();
+setInterval(()=>{
+  const e=face.dataset.e;
+  if(Date.now()-lastPtr>4000&&(e==='netral'||e==='senang')&&!talking)look((Math.random()-.5)*50,(Math.random()-.5)*30);
+  if(Date.now()-last>60000&&e==='netral'&&!talking)setExpr('ngantuk');
+},3500);
+function act(){last=Date.now();if(face.dataset.e==='ngantuk'){setExpr('kaget');setTimeout(()=>{if(face.dataset.e==='kaget')setExpr('netral')},1200)}}
+addEventListener('pointermove',e=>{
+  lastPtr=Date.now();act();
+  const nx=(e.clientX/innerWidth-.5)*2,ny=(e.clientY/innerHeight-.5)*2;
+  if(face.dataset.e!=='mikir')look(nx*28,ny*20);
+  face.style.transform=`translate(${nx*10}px,${ny*8}px)`;
+});
+face.addEventListener('click',()=>{
+  if(talking)return;
+  const r=['senang','kaget','cinta'][Math.random()*3|0];setExpr(r);
+  setTimeout(()=>{if(face.dataset.e===r)setExpr('netral')},2200);
+});
+addEventListener('keydown',act);
+
+/* ---------- Pengaturan ---------- */
+const P={
+ openai:{n:'OpenAI',u:'https://api.openai.com/v1',m:'gpt-4o-mini'},
+ anthropic:{n:'Anthropic (Claude)',t:'a',u:'https://api.anthropic.com/v1',m:'claude-haiku-5-5'},
+ gemini:{n:'Google Gemini',t:'g',u:'https://generativelanguage.googleapis.com/v1beta',m:'gemini-2.5-flash'},
+ openrouter:{n:'OpenRouter',u:'https://openrouter.ai/api/v1',m:'openai/gpt-4o-mini'},
+ groq:{n:'Groq',u:'https://api.groq.com/openai/v1',m:'llama-3.3-70b-versatile'},
+ deepseek:{n:'DeepSeek',u:'https://api.deepseek.com/v1',m:'deepseek-chat'},
+ mistral:{n:'Mistral',u:'https://api.mistral.ai/v1',m:'mistral-small-latest'},
+ xai:{n:'xAI (Grok)',u:'https://api.x.ai/v1',m:'grok-3-mini'},
+ together:{n:'Together AI',u:'https://api.together.xyz/v1',m:'meta-llama/Llama-3.3-70B-Instruct-Turbo'},
+ ollama:{n:'Ollama (lokal, tanpa key)',u:'http://localhost:11434/v1',m:'llama3.2'},
+ custom:{n:'Custom (kompatibel OpenAI)',u:'',m:''}
+};
+const DEF={name:'Momo',prov:'openai',base:P.openai.u,key:'',model:P.openai.m,sys:'Kamu adalah {nama}, asisten AI mungil yang duduk di meja pengguna. Ramah, hangat, sedikit jahil. Jawab dalam bahasa Indonesia santai, singkat (1-3 kalimat).',fk:'',fv:'',fm:'s2.1-pro-free',vo:true};
+let cfg;try{cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('aimeja')||'{}'))}catch(e){cfg={...DEF}}
+const F=['name','prov','base','key','model','sys','fk','fv','fm'];
+$('#f_prov').innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function fill(){F.forEach(k=>$('#f_'+k).value=cfg[k]);$('#f_vo').checked=cfg.vo}
+$('#f_prov').onchange=e=>{const p=P[e.target.value];$('#f_base').value=p.u;$('#f_model').value=p.m};
+$('#cfg').onclick=()=>{fill();dlg.showModal()};
+$('#close').onclick=()=>dlg.close();
+$('#save').onclick=()=>{
+  F.forEach(k=>cfg[k]=$('#f_'+k).value.trim());cfg.vo=$('#f_vo').checked;
+  try{localStorage.setItem('aimeja',JSON.stringify(cfg))}catch(e){}
+  dlg.close();say('Pengaturan tersimpan. Yuk ngobrol!','senang');
+};
+$('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+
+/* ---------- Otak ---------- */
+const TAIL=' Awali SETIAP balasan dengan satu tag ekspresi sesuai suasana: [netral] [senang] [sedih] [marah] [kaget] [bingung] [cinta] [mikir] [ngantuk]. Contoh: "[senang] Halo!". Jangan pakai markdown atau emoji.';
+let H=[];
+async function brain(){
+  const p=P[cfg.prov]||P.custom,base=(cfg.base||p.u).replace(/\/$/,''),sys=cfg.sys.replace('{nama}',cfg.name)+TAIL,msgs=H.slice(-14);
+  let r,j;
+  if(p.t==='a'){
+    r=await fetch(base+'/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model,max_tokens:400,system:sys,messages:msgs})});
+    if(!r.ok)throw new Error(await err(r));j=await r.json();return j.content.map(c=>c.text||'').join('');
+  }
+  if(p.t==='g'){
+    r=await fetch(`${base}/models/${cfg.model}:generateContent?key=${encodeURIComponent(cfg.key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]}))})});
+    if(!r.ok)throw new Error(await err(r));j=await r.json();return j.candidates[0].content.parts.map(x=>x.text||'').join('');
+  }
+  const h={'content-type':'application/json'};if(cfg.key)h.Authorization='Bearer '+cfg.key;
+  r=await fetch(base+'/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:sys},...msgs]})});
+  if(!r.ok)throw new Error(await err(r));j=await r.json();return j.choices[0].message.content;
+}
+async function err(r){return r.status+' '+(await r.text()).slice(0,400)}
+
+/* ---------- Suara ---------- */
+let audio=null,ctx=null,tk=null,sid=0;
+function mouthTalk(on,fn){
+  clearInterval(tk);talking=on;
+  if(!on){md(M[face.dataset.e]);eyes.style.removeProperty('--sc');return}
+  tk=setInterval(()=>{const v=fn?fn():Math.random();eyes.style.setProperty('--sc',1+v*.07)},90);
+}
+function level(a){
+  ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+  const s=ctx.createMediaElementSource(a),an=ctx.createAnalyser();an.fftSize=256;s.connect(an);an.connect(ctx.destination);
+  const d=new Uint8Array(256);
+  return()=>{an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));return Math.min(1,m/55)};
+}
+async function fish(text){
+  const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{Authorization:'Bearer '+cfg.fk,'Content-Type':'application/json',model:cfg.fm||'s1'},body:JSON.stringify({text,reference_id:cfg.fv||undefined,format:'mp3',latency:'balanced'})});
+  if(!r.ok)throw new Error('Fish.audio '+await err(r));
+  return URL.createObjectURL(await r.blob());
+}
+function browserTTS(text){
+  return new Promise(res=>{
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';u.pitch=1.3;
+    u.onstart=()=>mouthTalk(true);u.onend=u.onerror=()=>{mouthTalk(false);res()};speechSynthesis.speak(u);
+  });
+}
+async function speak(text){
+  if(!cfg.vo)return;
+  if(audio)audio.pause();speechSynthesis.cancel();
+  if(cfg.fk){
+    try{
+      const id=++sid,parts=(text.match(/[^.!?\n]+[.!?]*/g)||[text]).map(s=>s.trim()).filter(s=>s.length>1);
+      const jobs=parts.map(s=>{const p=fish(s);p.catch(()=>{});return p});
+      for(const j of jobs){
+        const u=await j;if(id!==sid)return;
+        await new Promise((res,rej)=>{
+          audio=new Audio(u);let lv;try{lv=level(audio)}catch(e){}
+          audio.onended=res;audio.onerror=rej;audio.play().then(()=>mouthTalk(true,lv)).catch(rej);
+        });
+      }
+      mouthTalk(false);return;
+    }catch(e){bubble.className='err';bubble.textContent='Suara fish.audio gagal ('+e.message+'). Pakai suara browser.';}
+  }
+  await browserTTS(text);
+}
+
+/* ---------- Chat ---------- */
+function say(t,e){bubble.className='';bubble.textContent=t;if(e)setExpr(e)}
+async function send(t){
+  t=(t||'').trim();if(!t)return;inp.value='';act();
+  if(!cfg.key&&P[cfg.prov]?.u!==P.ollama.u){say('Isi API key otak dulu di ⚙ ya.','bingung');return}
+  busy=true;H.push({role:'user',content:t});say('...','mikir');
+  try{
+    let out=await brain(),ex='netral';
+    const m=out.match(/^\s*\[(\w+)\]/);if(m)ex=m[1].toLowerCase();
+    out=out.replace(/\[\w+\]/g,'').trim();H.push({role:'assistant',content:out});
+    setExpr(ex);say(out);await speak(out);
+  }catch(e){H.pop();bubble.className='err';bubble.textContent='Gagal: '+e.message+(/fetch/i.test(e.message)?' - cek internet dan API key, atau buka lewat https (bukan dari penyimpanan HP).':'');setExpr('sedih')}
+  finally{busy=false;if(conv)setTimeout(listen,1200)}
+}
+$('#go').onclick=()=>send(inp.value);
+inp.onkeydown=e=>{if(e.key==='Enter')send(inp.value)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let conv=false,busy=false,rec=null;
+const ERR={'not-allowed':'Izin mikrofon ditolak, atau halaman belum aman. Buka lewat https lalu izinkan mikrofon.','service-not-allowed':'Pengenalan suara diblokir di browser ini. Coba Chrome.','network':'Pengenalan suara butuh internet.','audio-capture':'Mikrofon tidak terdeteksi.'};
+function listen(){
+  if(!conv||busy||talking)return;
+  let fin='';
+  try{rec=new SR()}catch(e){return}
+  rec.lang='id-ID';rec.interimResults=true;rec.continuous=false;
+  rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t}bubble.className='';bubble.textContent='🎤 '+t;act()};
+  rec.onerror=e=>{
+    if(e.error==='no-speech'||e.error==='aborted')return;
+    conv=false;$('#mic').classList.remove('on');
+    setExpr('bingung');bubble.className='err';bubble.textContent=ERR[e.error]||'Mikrofon error: '+e.error;
+  };
+  rec.onend=()=>{if(fin)send(fin);else if(conv)setTimeout(listen,300)};
+  try{rec.start()}catch(e){}
+}
+$('#mic').onclick=()=>{
+  if(!SR)return say('Browser ini belum mendukung pengenalan suara. Pakai Chrome atau Edge.','bingung');
+  conv=!conv;$('#mic').classList.toggle('on',conv);
+  if(conv){say('Aku dengerin, ngomong aja!','senang');listen()}
+  else{if(rec)rec.abort();say('Mode suara dimatikan.','netral')}
+};
+
+md(M.netral);
+say(cfg.key?`Halo, aku ${cfg.name}! Mau ngobrol apa?`:'Halo! Buka ⚙ untuk isi API key otak dan suara, ya.','senang');
+</script>
+</body>
+</html>
